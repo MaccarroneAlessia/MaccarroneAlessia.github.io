@@ -1,0 +1,30 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SlideViewer from './SlideViewer.astro';
+import { t, type Lang } from '../i18n';
+import { getDeck } from '../lib/projects';
+
+interface Props { lang: Lang; entry: CollectionEntry<'projects'> }
+const { lang, entry } = Astro.props;
+const tr = t[lang];
+const slug = entry.id.split('/')[1];
+const { Content } = await render(entry);
+const deck = getDeck(slug);
+const altHref = lang === 'en' ? `/it/projects/${slug}/` : `/projects/${slug}/`;
+const back = lang === 'en' ? '/#projects' : '/it/#projects';
+---
+<Base lang={lang} title={`${entry.data.title} · Alessia Maccarrone`} description={entry.data.summary} altHref={altHref}>
+  <article class="project">
+    <p><a href={back}>{tr.back}</a></p>
+    <h1>{entry.data.title}</h1>
+    {entry.data.course && <p class="meta">{tr.course}: {entry.data.course}</p>}
+    <div class="tags">{entry.data.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
+    <div class="btns">
+      <a class="btn primary" href={entry.data.repo}>{tr.code}</a>
+      {entry.data.demo && <a class="btn" href={entry.data.demo}>{tr.demo}</a>}
+    </div>
+    <Content />
+    {deck && <SlideViewer slug={slug} lang={lang} deck={deck} />}
+  </article>
+</Base>

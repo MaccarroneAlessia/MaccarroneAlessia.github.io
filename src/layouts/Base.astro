@@ -1,0 +1,37 @@
+---
+import '../styles/global.css';
+import { t, links, type Lang } from '../i18n';
+
+interface Props { lang: Lang; title: string; description: string; altHref: string; }
+const { lang, title, description, altHref } = Astro.props;
+const home = lang === 'en' ? '/' : '/it/';
+const tr = t[lang];
+const other = lang === 'en' ? 'it' : 'en';
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" hreflang={other} href={altHref} />
+  </head>
+  <body>
+    <header class="site">
+      <div class="wrap">
+        <a href={home}>Alessia Maccarrone</a>
+        <nav>
+          <a href={`${home}#projects`}>{tr.projects}</a>
+          <a href={`${home}#contact`}>{tr.contact}</a>
+          <a class="lang" href={altHref} hreflang={other}>{tr.otherLang}</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap"><slot /></main>
+    <footer>
+      <div class="wrap">© {new Date().getFullYear()} Alessia Maccarrone · <a href={links.github}>GitHub</a></div>
+    </footer>
+  </body>
+</html>

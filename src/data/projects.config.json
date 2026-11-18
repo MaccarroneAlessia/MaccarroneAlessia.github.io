@@ -1,0 +1,9 @@
+{
+  "domain-adaptation-action-recognition": true,
+  "mslesseg-benchmark": true,
+  "peace-war-journalism": true,
+  "meta-trans-pipeline": true,
+  "cvrp-memetic": true,
+  "mwvc-aco": true,
+  "cloud-microservices-maps": true
+}
