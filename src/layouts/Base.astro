@@ -2,11 +2,28 @@
 import '../styles/global.css';
 import { t, links, type Lang } from '../i18n';
 
-interface Props { lang: Lang; title: string; description: string; altHref: string; }
-const { lang, title, description, altHref } = Astro.props;
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  altHref: string;
+  image?: { src: string; width: number; height: number }; // anteprima quando si condivide il link
+  noindex?: boolean; // pagine da non far comparire nei motori di ricerca
+}
+const {
+  lang, title, description, altHref,
+  image = { src: '/og.png', width: 1200, height: 630 },
+  noindex = false,
+} = Astro.props;
 const home = lang === 'en' ? '/' : '/it/';
 const tr = t[lang];
 const other = lang === 'en' ? 'it' : 'en';
+
+// Indirizzi assoluti, costruiti sul valore `site` di astro.config.mjs.
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const url = absolute(Astro.url.pathname);
+const enUrl = lang === 'en' ? url : absolute(altHref);
+const itUrl = lang === 'it' ? url : absolute(altHref);
 ---
 <!doctype html>
 <html lang={lang}>
@@ -16,7 +33,28 @@ const other = lang === 'en' ? 'it' : 'en';
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" hreflang={other} href={altHref} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={url} />
+        <link rel="alternate" hreflang="en" href={enUrl} />
+        <link rel="alternate" hreflang="it" href={itUrl} />
+        <link rel="alternate" hreflang="x-default" href={enUrl} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Alessia Maccarrone" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={url} />
+        <meta property="og:image" content={absolute(image.src)} />
+        <meta property="og:image:width" content={String(image.width)} />
+        <meta property="og:image:height" content={String(image.height)} />
+        <meta property="og:image:alt" content={title} />
+        <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'it_IT'} />
+        <meta property="og:locale:alternate" content={lang === 'en' ? 'it_IT' : 'en_US'} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
   </head>
   <body>
     <header class="site">

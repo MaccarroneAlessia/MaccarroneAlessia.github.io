@@ -1,9 +1,16 @@
 {
   "domain-adaptation-action-recognition": true,
+  "neurovision-alzheimer-mri": true,
+  "alzheimer-clinical-ml": true,
   "mslesseg-benchmark": true,
-  "peace-war-journalism": true,
+  "peace-war-journalism": false,
   "meta-trans-pipeline": true,
   "cvrp-memetic": true,
   "mwvc-aco": true,
-  "cloud-microservices-maps": true
+  "cloud-microservices-maps": true,
+  "bnb-database-design": true,
+  "distributed-web-laravel-springboot": true,
+  "car-sharing-android": true,
+  "chesssaifare": true,
+  "nuvielu": true
 }

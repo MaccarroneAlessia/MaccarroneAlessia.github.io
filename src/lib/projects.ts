@@ -1,15 +1,24 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import config from '../data/projects.config.json';
 import slides from '../data/slides.json';
+import inProgress from '../data/in-progress.json';
 import type { Lang } from '../i18n';
 
-export type Deck = { count: number; width: number; height: number };
+// hidden: numeri (da 1) delle pagine nascoste in PowerPoint e mostrate solo nelle miniature.
+// hiddenMode: scelta usata da scripts/export-slides.ps1; con 'exclude' le nascoste non esistono nel sito.
+export type Deck = {
+  count: number; width: number; height: number;
+  hidden?: number[]; hiddenMode?: 'thumbnails' | 'exclude';
+};
 
 export const slugOf = (entry: CollectionEntry<'projects'>) => entry.id.split('/')[1];
 
 // Un progetto è visibile se in projects.config.json non è impostato a false.
 export const isVisible = (slug: string) =>
   (config as Record<string, boolean>)[slug] !== false;
+
+// Un progetto è "in corso" se il suo slug è elencato in src/data/in-progress.json.
+export const isInProgress = (slug: string) => (inProgress as string[]).includes(slug);
 
 export async function getVisibleProjects(lang: Lang) {
   const all = await getCollection('projects');
@@ -18,5 +27,9 @@ export async function getVisibleProjects(lang: Lang) {
     .sort((a, b) => a.data.order - b.data.order);
 }
 
-export const getDeck = (slug: string): Deck | undefined =>
+// I progetti che hanno una pagina propria: quelli "in arrivo" hanno solo la scheda in home.
+export const getProjectPages = async (lang: Lang) =>
+  (await getVisibleProjects(lang)).filter((p) => !p.data.comingSoon);
+
+export const getDeck =(slug: string): Deck | undefined =>
   (slides as Record<string, Deck>)[slug];

@@ -3,7 +3,7 @@ import { render, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import SlideViewer from './SlideViewer.astro';
 import { t, type Lang } from '../i18n';
-import { getDeck } from '../lib/projects';
+import { getDeck, isInProgress } from '../lib/projects';
 
 interface Props { lang: Lang; entry: CollectionEntry<'projects'> }
 const { lang, entry } = Astro.props;
@@ -12,17 +12,32 @@ const slug = entry.id.split('/')[1];
 const { Content } = await render(entry);
 const deck = getDeck(slug);
 const altHref = lang === 'en' ? `/it/projects/${slug}/` : `/projects/${slug}/`;
-const back = lang === 'en' ? '/#projects' : '/it/#projects';
+const section = entry.data.category === 'personal' ? 'personal' : 'projects';
+const back = lang === 'en' ? `/#${section}` : `/it/#${section}`;
+// Se c'è una presentazione, l'anteprima del link è la sua prima slide visibile.
+const cover = deck && Array.from({ length: deck.count }, (_, i) => i + 1).find((n) => !deck.hidden?.includes(n));
+const image = deck && cover
+  ? { src: `/slides/${slug}/${String(cover).padStart(3, '0')}.jpg`, width: deck.width, height: deck.height }
+  : undefined;
 ---
-<Base lang={lang} title={`${entry.data.title} · Alessia Maccarrone`} description={entry.data.summary} altHref={altHref}>
+<Base lang={lang} title={`${entry.data.title} · Alessia Maccarrone`} description={entry.data.summary} altHref={altHref} image={image}>
   <article class="project">
     <p><a href={back}>{tr.back}</a></p>
+    <div class="badges">
+      {entry.data.category === 'personal' && <span class="badge-hobby">{tr.hobby}</span>}
+      {isInProgress(slug) && <span class="badge-wip">{tr.inProgress}</span>}
+    </div>
     <h1>{entry.data.title}</h1>
     {entry.data.course && <p class="meta">{tr.course}: {entry.data.course}</p>}
     <div class="tags">{entry.data.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
     <div class="btns">
-      <a class="btn primary" href={entry.data.repo}>{tr.code}</a>
+      {entry.data.repo && <a class="btn primary" href={entry.data.repo}>{isInProgress(slug) ? tr.repository : tr.code}</a>}
       {entry.data.demo && <a class="btn" href={entry.data.demo}>{tr.demo}</a>}
+      {entry.data.report && <a class="btn" href={entry.data.report}>{tr.report}</a>}
+      {/* Slide caricate nel sito: il pulsante porta al lettore. Altrimenti alla presentazione nel repo. */}
+      {deck
+        ? <a class="btn" href="#slides">{tr.presentation}</a>
+        : entry.data.presentation && <a class="btn" href={entry.data.presentation}>{tr.presentation}</a>}
     </div>
     <Content />
     {deck && <SlideViewer slug={slug} lang={lang} deck={deck} />}

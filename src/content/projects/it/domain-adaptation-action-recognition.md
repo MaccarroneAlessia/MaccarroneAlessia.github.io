@@ -4,6 +4,8 @@ summary: "Domain adaptation avversariale multi-sorgente da HMDB-51 e UCF-101 ver
 course: "Deep Learning Advanced Models and Methods (Track 9, team DataLost)"
 tags: ["Deep Learning", "Domain Adaptation", "PyTorch", "Video", "I3D", "HPC / SLURM"]
 repo: "https://github.com/MaccarroneAlessia/DomainAdaptation-Track9-DataLost"
+report: "https://github.com/MaccarroneAlessia/DomainAdaptation-Track9-DataLost/blob/main/docs/REPORT.md"
+presentation: "https://github.com/MaccarroneAlessia/DomainAdaptation-Track9-DataLost/blob/main/docs/Presentazione%20-%20DataLost%20UDA%20per%20il%20riconoscimento%20di%20azioni%20umane%20su%20video.pdf"
 order: 0
 ---
 Riconoscimento di azioni su un **dominio target non etichettato** (un sottoinsieme di Kinetics-400), apprendendo da due dataset sorgente etichettati (HMDB-51 e UCF-101) su un insieme chiuso di 11 classi condivise.

@@ -4,6 +4,7 @@ summary: "Spring Boot microservices for traffic analysis, deployed on K3s and AW
 course: "Cloud Systems, Distributed Systems Engineering"
 tags: ["Java", "Spring Boot", "Kubernetes", "Terraform", "AWS", "Ansible", "CI/CD"]
 repo: "https://github.com/MaccarroneAlessia/ServerApiMaps-Microservices"
+report: "https://github.com/MaccarroneAlessia/ServerApiMaps-Microservices/blob/main/docs/report.md"
 order: 6
 ---
 Full development, containerization and Infrastructure as Code for a **Spring Boot** microservices application that analyzes traffic using Google Maps geocoding.

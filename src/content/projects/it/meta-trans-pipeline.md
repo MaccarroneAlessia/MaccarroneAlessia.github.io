@@ -1,10 +1,18 @@
 ---
 title: "Pipeline di metatrascrittomica"
-summary: "Pipeline automatizzata e containerizzata, dall'assemblaggio de novo all'espressione differenziale."
+summary: "Progetto in corso: una pipeline per l'analisi di dati di metatrascrittomica, dall'assemblaggio de novo all'espressione differenziale."
 tags: ["Bioinformatica", "Snakemake", "Docker", "GitHub Actions", "Salmon"]
 repo: "https://github.com/MaccarroneAlessia/meta-trans-pipeline"
 order: 3
 ---
-Pipeline automatizzata e containerizzata per l'analisi di metatrascrittomica: assemblaggio de novo, quantificazione dei trascritti (Salmon), mappatura funzionale (DIAMOND/UniProt, COG, cache REST di KEGG) e profilazione dell'espressione differenziale.
+**Progetto in corso.** L'obiettivo è una pipeline riproducibile e containerizzata per l'analisi di dati di metatrascrittomica.
 
-Realizzata con **Snakemake** e **Docker**, con **GitHub Actions** per l'automazione.
+**Passi che la pipeline dovrà coprire**
+- assemblaggio de novo;
+- quantificazione dei trascritti (Salmon);
+- mappatura funzionale (DIAMOND/UniProt, COG, KEGG);
+- analisi dell'espressione differenziale.
+
+**Strumenti di lavoro:** Snakemake, Docker e GitHub Actions.
+
+Il codice non è ancora pubblicato nel repository.

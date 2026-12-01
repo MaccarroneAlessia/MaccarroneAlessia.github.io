@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { t, type Lang } from '../i18n';
+import { isInProgress, slugOf } from '../lib/projects';
+
+interface Props { lang: Lang; project: CollectionEntry<'projects'> }
+const { lang, project } = Astro.props;
+const tr = t[lang];
+const slug = slugOf(project);
+const { title, summary, tags, category, comingSoon } = project.data;
+const prefix = lang === 'en' ? '' : '/it';
+// "In arrivo": la scheda non è un link perché non esiste ancora una pagina.
+const Tag = comingSoon ? 'div' : 'a';
+const href = comingSoon ? undefined : `${prefix}/projects/${slug}/`;
+---
+<Tag class:list={['card', { 'is-soon': comingSoon }]} href={href}>
+  <div class="badges">
+    {category === 'personal' && <span class="badge-hobby">{tr.hobby}</span>}
+    {comingSoon && <span class="badge-wip">{tr.comingSoon}</span>}
+    {!comingSoon && isInProgress(slug) && <span class="badge-wip">{tr.inProgress}</span>}
+  </div>
+  <h3>{title}</h3>
+  <p>{summary}</p>
+  <div class="tags">{tags.map((tag) => <span class="tag">{tag}</span>)}</div>
+</Tag>

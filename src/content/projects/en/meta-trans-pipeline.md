@@ -1,10 +1,18 @@
 ---
 title: "Metatranscriptomics Pipeline"
-summary: "Automated, containerized pipeline from de novo assembly to differential expression analysis."
+summary: "Work in progress: a pipeline for metatranscriptomics data analysis, from de novo assembly to differential expression."
 tags: ["Bioinformatics", "Snakemake", "Docker", "GitHub Actions", "Salmon"]
 repo: "https://github.com/MaccarroneAlessia/meta-trans-pipeline"
 order: 3
 ---
-Automated, containerized metatranscriptomics analysis pipeline integrating de novo assembly, transcript quantification (Salmon), functional mapping (DIAMOND/UniProt, COG, KEGG REST cache) and differential expression profiling.
+**Work in progress.** The goal is a reproducible, containerized pipeline for the analysis of metatranscriptomics data.
 
-Built with **Snakemake** and **Docker**, with **GitHub Actions** for automation.
+**Steps the pipeline is meant to cover**
+- de novo assembly;
+- transcript quantification (Salmon);
+- functional mapping (DIAMOND/UniProt, COG, KEGG);
+- differential expression analysis.
+
+**Working tools:** Snakemake, Docker and GitHub Actions.
+
+The code is not published in the repository yet.

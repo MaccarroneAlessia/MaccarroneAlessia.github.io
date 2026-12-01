@@ -4,6 +4,8 @@ summary: "Adversarial multi-source domain adaptation that transfers HMDB-51 and 
 course: "Deep Learning Advanced Models and Methods (Track 9, team DataLost)"
 tags: ["Deep Learning", "Domain Adaptation", "PyTorch", "Video", "I3D", "HPC / SLURM"]
 repo: "https://github.com/MaccarroneAlessia/DomainAdaptation-Track9-DataLost"
+report: "https://github.com/MaccarroneAlessia/DomainAdaptation-Track9-DataLost/blob/main/docs/REPORT.md"
+presentation: "https://github.com/MaccarroneAlessia/DomainAdaptation-Track9-DataLost/blob/main/docs/Presentazione%20-%20DataLost%20UDA%20per%20il%20riconoscimento%20di%20azioni%20umane%20su%20video.pdf"
 order: 0
 ---
 Action recognition on an **unlabeled target domain** (a Kinetics-400 subset), learning from two labeled source datasets (HMDB-51 and UCF-101) over a closed set of 11 shared classes.

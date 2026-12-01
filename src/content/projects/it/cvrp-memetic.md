@@ -4,6 +4,7 @@ summary: "Algoritmo memetico ibrido basato su Artificial Immune Systems per il C
 course: "Heuristics & Metaheuristics for Optimization & Learning"
 tags: ["Metaeuristiche", "Java", "Python", "Streamlit", "Ottimizzazione"]
 repo: "https://github.com/MaccarroneAlessia/Capacitated-Vehicle-Routing-Problem"
+report: "https://github.com/MaccarroneAlessia/Capacitated-Vehicle-Routing-Problem/blob/main/doc/REPORT.md"
 demo: "https://capacitated-vehicle-routing-problem-jgnez4bsdkxthgvrgfs9mk.streamlit.app/"
 order: 4
 ---

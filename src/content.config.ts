@@ -8,8 +8,12 @@ const projects = defineCollection({
     summary: z.string(),
     course: z.string().optional(),
     tags: z.array(z.string()),
-    repo: z.string().url(),
+    category: z.enum(['university', 'personal']).default('university'),
+    comingSoon: z.boolean().default(false), // "in arrivo": solo la scheda in home, senza pagina
+    repo: z.string().url().optional(), // assente se il codice non è pubblico
     demo: z.string().url().optional(),
+    report: z.string().url().optional(), // report o relazione pubblicata nel repo
+    presentation: z.string().url().optional(), // presentazione nel repo: usata solo se non ci sono slide nel sito
     order: z.number(),
   }),
 });

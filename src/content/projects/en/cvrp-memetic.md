@@ -4,6 +4,7 @@ summary: "Hybrid memetic algorithm based on Artificial Immune Systems for the Ca
 course: "Heuristics & Metaheuristics for Optimization & Learning"
 tags: ["Metaheuristics", "Java", "Python", "Streamlit", "Optimization"]
 repo: "https://github.com/MaccarroneAlessia/Capacitated-Vehicle-Routing-Problem"
+report: "https://github.com/MaccarroneAlessia/Capacitated-Vehicle-Routing-Problem/blob/main/doc/REPORT.md"
 demo: "https://capacitated-vehicle-routing-problem-jgnez4bsdkxthgvrgfs9mk.streamlit.app/"
 order: 4
 ---

@@ -4,6 +4,7 @@ summary: "Microservizi Spring Boot per analisi del traffico, su K3s e AWS con Te
 course: "Cloud Systems, Distributed Systems Engineering"
 tags: ["Java", "Spring Boot", "Kubernetes", "Terraform", "AWS", "Ansible", "CI/CD"]
 repo: "https://github.com/MaccarroneAlessia/ServerApiMaps-Microservices"
+report: "https://github.com/MaccarroneAlessia/ServerApiMaps-Microservices/blob/main/docs/report.md"
 order: 6
 ---
 Sviluppo, containerizzazione e Infrastructure as Code di un'applicazione a microservizi **Spring Boot** per l'analisi del traffico con geocoding tramite Google Maps.

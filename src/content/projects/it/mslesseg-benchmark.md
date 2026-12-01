@@ -1,8 +1,10 @@
 ---
 title: "Benchmark segmentazione lesioni SM"
-summary: "Confronto di architetture di deep learning per la segmentazione 3D delle lesioni da sclerosi multipla in MRI multimodale."
+summary: "Progetto in corso: un confronto tra architetture di deep learning per segmentare in 3D le lesioni da sclerosi multipla in MRI multimodale."
 tags: ["Deep Learning", "Imaging medico", "nnU-Net", "MedNeXt-v2", "Primus"]
 repo: "https://github.com/MaccarroneAlessia/mslesseg-benchmark"
 order: 1
 ---
-Benchmark di architetture di deep learning (nnU-Net, MedNeXt-v2, Primus) per la segmentazione 3D delle lesioni da sclerosi multipla in MRI multimodale, sul dataset MSLesSeg.
+**Progetto in corso.** L'obiettivo è confrontare nnU-Net, MedNeXt-v2 e Primus sulla segmentazione 3D delle lesioni da sclerosi multipla in MRI multimodale, usando il dataset MSLesSeg.
+
+Il codice e i risultati non sono ancora pubblicati nel repository.

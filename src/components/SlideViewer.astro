@@ -5,12 +5,14 @@ import type { Deck } from '../lib/projects';
 interface Props { slug: string; lang: Lang; deck: Deck }
 const { slug, lang, deck } = Astro.props;
 const tr = t[lang];
+const hidden = deck.hidden ?? [];
 const pages = Array.from({ length: deck.count }, (_, i) => ({
   n: i + 1,
+  isHidden: hidden.includes(i + 1),
   src: `/slides/${slug}/${String(i + 1).padStart(3, '0')}.jpg`,
 }));
 ---
-<section class="slides" data-slides data-total={deck.count}>
+<section class="slides" id="slides" data-slides data-total={deck.count}>
   <h2>{tr.presentation}</h2>
   <div class="btns">
     <button type="button" class="btn primary" data-start>▶ {tr.startPresentation}</button>
@@ -18,69 +20,123 @@ const pages = Array.from({ length: deck.count }, (_, i) => ({
 
   <div class="thumbs">
     {pages.map((p) => (
-      <button type="button" class="thumb" data-open={p.n - 1} aria-label={`${tr.page} ${p.n}`}>
+      <button type="button" class:list={['thumb', { 'is-hidden': p.isHidden }]} data-open={p.n - 1} aria-label={`${tr.page} ${p.n}${p.isHidden ? ` (${tr.hiddenSlide})` : ''}`}>
         <img src={p.src} alt={`${tr.page} ${p.n}`} width={deck.width} height={deck.height} loading="lazy" />
         <span>{p.n}</span>
+        {p.isHidden && <em class="badge-hidden">{tr.hiddenSlide}</em>}
       </button>
     ))}
   </div>
 
-  <div class="player" data-player hidden role="dialog" aria-modal="true" aria-label={tr.presentation}>
+  <div class="player" data-player hidden role="dialog" aria-modal="true" aria-label={tr.presentation} tabindex="-1">
     <img data-img alt="" />
     <div class="player-bar">
       <button type="button" data-prev aria-label={tr.prev}>‹</button>
-      <span data-counter></span>
+      <span data-counter aria-live="polite"></span>
       <button type="button" data-next aria-label={tr.next}>›</button>
       <button type="button" data-close aria-label={tr.close}>✕</button>
     </div>
   </div>
 
-  <script is:inline define:vars={{ slug, total: deck.count }}>
+  <script is:inline define:vars={{ slug, total: deck.count, hidden: hidden.map((n) => n - 1), pageLabel: tr.page, hiddenLabel: tr.hiddenSlide }}>
     (function () {
       const root = document.querySelector('[data-slides]');
       const player = root.querySelector('[data-player]');
       const img = player.querySelector('[data-img]');
       const counter = player.querySelector('[data-counter]');
+      const buttons = Array.from(player.querySelectorAll('button'));
       const src = (i) => `/slides/${slug}/${String(i + 1).padStart(3, '0')}.jpg`;
       let cur = 0;
+      let opener = null;
+
+      const isHidden = (i) => hidden.includes(i);
+      // Prima slide non nascosta da `from` nella direzione `dir`; -1 se non ce ne sono.
+      function visibleFrom(from, dir) {
+        for (let i = from; i >= 0 && i < total; i += dir) if (!isHidden(i)) return i;
+        return -1;
+      }
+      // Avanza/indietreggia saltando le slide nascoste; resta dov'è se non ce ne sono altre.
+      function step(dir) {
+        const i = visibleFrom(cur + dir, dir);
+        if (i !== -1) show(i);
+      }
+      const first = () => Math.max(0, visibleFrom(0, 1));
+      const last = () => {
+        const i = visibleFrom(total - 1, -1);
+        return i === -1 ? total - 1 : i;
+      };
 
       function show(i) {
         cur = Math.max(0, Math.min(total - 1, i));
         img.src = src(cur);
-        counter.textContent = `${cur + 1} / ${total}`;
-        if (cur + 1 < total) new Image().src = src(cur + 1);
+        img.alt = `${pageLabel} ${cur + 1}`;
+        counter.textContent = `${cur + 1} / ${total}` + (isHidden(cur) ? ` · ${hiddenLabel}` : '');
+        const next = visibleFrom(cur + 1, 1);
+        if (next !== -1) new Image().src = src(next);
       }
       function open(i) {
+        opener = document.activeElement;
         player.hidden = false;
         document.body.style.overflow = 'hidden';
         show(i);
-        try { player.requestFullscreen && player.requestFullscreen(); } catch (e) {}
+        player.focus();
+        // Il browser può rifiutare lo schermo intero: il player resta comunque utilizzabile.
+        player.requestFullscreen?.()?.catch(() => {});
       }
       function close() {
+        if (player.hidden) return;
         player.hidden = true;
         document.body.style.overflow = '';
-        try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {}
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        opener?.focus();
       }
 
-      root.querySelector('[data-start]').addEventListener('click', () => open(0));
+      root.querySelector('[data-start]').addEventListener('click', () => open(first()));
       root.querySelectorAll('[data-open]').forEach((b) =>
         b.addEventListener('click', () => open(Number(b.dataset.open)))
       );
-      player.querySelector('[data-prev]').addEventListener('click', () => show(cur - 1));
-      player.querySelector('[data-next]').addEventListener('click', () => show(cur + 1));
+      player.querySelector('[data-prev]').addEventListener('click', () => step(-1));
+      player.querySelector('[data-next]').addEventListener('click', () => step(1));
       player.querySelector('[data-close]').addEventListener('click', close);
-      img.addEventListener('click', () => show(cur + 1));
+      img.addEventListener('click', () => step(1));
       document.addEventListener('fullscreenchange', () => {
         if (!document.fullscreenElement && !player.hidden) close();
       });
       document.addEventListener('keydown', (e) => {
-        if (player.hidden) return;
-        if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(cur + 1); }
-        else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(cur - 1); }
-        else if (e.key === 'Home') show(0);
-        else if (e.key === 'End') show(total - 1);
+        if (player.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'Tab') {
+          // Il focus resta dentro il player finché è aperto.
+          e.preventDefault();
+          const n = buttons.length;
+          const i = buttons.indexOf(document.activeElement);
+          const dir = e.shiftKey ? -1 : 1;
+          buttons[i === -1 ? (e.shiftKey ? n - 1 : 0) : (i + dir + n) % n].focus();
+          return;
+        }
+        // Su un pulsante, Invio e Spazio devono premere quel pulsante.
+        if ((e.key === 'Enter' || e.key === ' ') && buttons.includes(e.target)) return;
+        if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); step(1); }
+        else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); step(-1); }
+        else if (e.key === 'Home') { e.preventDefault(); show(first()); }
+        else if (e.key === 'End') { e.preventDefault(); show(last()); }
         else if (e.key === 'Escape') close();
       });
+
+      // Scorrimento col dito: verso sinistra avanti, verso destra indietro.
+      let touch = null;
+      player.addEventListener('touchstart', (e) => {
+        // Con due dita si sta ingrandendo: non è uno scorrimento.
+        touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+      }, { passive: true });
+      player.addEventListener('touchcancel', () => { touch = null; }, { passive: true });
+      player.addEventListener('touchend', (e) => {
+        if (!touch) return;
+        const dx = e.changedTouches[0].clientX - touch.x;
+        const dy = e.changedTouches[0].clientY - touch.y;
+        touch = null;
+        if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+        step(dx < 0 ? 1 : -1);
+      }, { passive: true });
     })();
   </script>
 </section>
