@@ -1,6 +1,10 @@
 ---
 title: "ChessSaiFare"
 summary: "Un sito per imparare gli scacchi con un insegnante AI: un prototipo fatto per passatempo, anche in vibe coding."
+# Brand identity: metti le immagini in public/brand/chesssaifare/ poi togli i # qui sotto.
+# brand:
+#   - src: "/brand/chesssaifare/NOME-FILE.png"
+#     alt: "Logo e palette"
 category: personal
 tags: ["Scacchi", "AI", "Vibe coding", "Next.js", "React", "chess.js"]
 repo: "https://github.com/MaccarroneAlessia/ChessSaiFare"

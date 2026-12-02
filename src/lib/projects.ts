@@ -2,6 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import config from '../data/projects.config.json';
 import slides from '../data/slides.json';
 import inProgress from '../data/in-progress.json';
+import documents from '../data/documents.json';
 import type { Lang } from '../i18n';
 
 // hidden: numeri (da 1) delle pagine nascoste in PowerPoint e mostrate solo nelle miniature.
@@ -27,9 +28,15 @@ export async function getVisibleProjects(lang: Lang) {
     .sort((a, b) => a.data.order - b.data.order);
 }
 
-// I progetti che hanno una pagina propria: quelli "in arrivo" hanno solo la scheda in home.
+// Un progetto "in arrivo" ha solo la scheda in home, a meno che abbia già immagini da mostrare.
+export const hasPage = (p: CollectionEntry<'projects'>) => !p.data.comingSoon || p.data.brand.length > 0;
+
 export const getProjectPages = async (lang: Lang) =>
-  (await getVisibleProjects(lang)).filter((p) => !p.data.comingSoon);
+  (await getVisibleProjects(lang)).filter(hasPage);
+
+// Relazioni PDF pubblicate nel sito (elenco creato da scripts/export-documents.ps1).
+export type Doc = { file: string; preview: string; pages: number; width: number; height: number };
+export const getDocuments = (slug: string): Doc[] => (documents as Record<string, Doc[]>)[slug] ?? [];
 
 export const getDeck =(slug: string): Deck | undefined =>
   (slides as Record<string, Deck>)[slug];

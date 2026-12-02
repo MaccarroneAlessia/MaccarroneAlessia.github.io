@@ -1,19 +1,21 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { t, type Lang } from '../i18n';
-import { isInProgress, slugOf } from '../lib/projects';
+import { hasPage, isInProgress, slugOf } from '../lib/projects';
 
 interface Props { lang: Lang; project: CollectionEntry<'projects'> }
 const { lang, project } = Astro.props;
 const tr = t[lang];
 const slug = slugOf(project);
-const { title, summary, tags, category, comingSoon } = project.data;
+const { title, summary, tags, category, comingSoon, instagram, tiktok } = project.data;
+const socials = [['Instagram', instagram], ['TikTok', tiktok]].filter(([, url]) => url);
 const prefix = lang === 'en' ? '' : '/it';
-// "In arrivo": la scheda non è un link perché non esiste ancora una pagina.
-const Tag = comingSoon ? 'div' : 'a';
-const href = comingSoon ? undefined : `${prefix}/projects/${slug}/`;
+// Senza una pagina (progetto "in arrivo" e senza immagini) la scheda non è un link.
+const linked = hasPage(project);
+const Tag = linked ? 'a' : 'div';
+const href = !linked ? undefined : `${prefix}/projects/${slug}/`;
 ---
-<Tag class:list={['card', { 'is-soon': comingSoon }]} href={href}>
+<Tag class:list={['card', { 'is-soon': !linked }]} href={href}>
   <div class="badges">
     {category === 'personal' && <span class="badge-hobby">{tr.hobby}</span>}
     {comingSoon && <span class="badge-wip">{tr.comingSoon}</span>}
@@ -21,5 +23,11 @@ const href = comingSoon ? undefined : `${prefix}/projects/${slug}/`;
   </div>
   <h3>{title}</h3>
   <p>{summary}</p>
+  {/* Solo sulle schede "in arrivo": le altre sono già un link e i pulsanti stanno nella pagina. */}
+  {!linked && socials.length > 0 && (
+    <div class="card-socials">
+      {socials.map(([name, url]) => <a class="btn" href={url} aria-label={`${title}: ${name}`}>{name}</a>)}
+    </div>
+  )}
   <div class="tags">{tags.map((tag) => <span class="tag">{tag}</span>)}</div>
 </Tag>

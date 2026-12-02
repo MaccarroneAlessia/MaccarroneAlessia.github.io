@@ -80,7 +80,22 @@ button.btn.primary { background: var(--accent); color: var(--bg); }
 article.project > .badges { margin-top: 16px; }
 .badge-hobby { background: var(--tag); color: var(--tag-fg); border: 1px solid var(--accent); border-radius: 999px; padding: 1px 10px; font-size: .75rem; font-weight: 600; }
 .card.is-soon { border-style: dashed; }
+.card-socials { display: flex; flex-wrap: wrap; gap: 8px; }
 .card.is-soon:hover { border-color: var(--border); transform: none; }
+
+/* Brand identity */
+.brand h2 { font-size: 1.5rem; }
+.brand-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); align-items: start; }
+.brand-grid img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; }
+
+/* Relazioni PDF con anteprima */
+.documents h2 { font-size: 1.5rem; }
+.doc-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(180px, 240px)); }
+.doc { display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); text-decoration: none; color: inherit; }
+.doc:hover, .doc:focus-visible { border-color: var(--accent); }
+.doc img { display: block; width: 100%; height: auto; border-radius: 4px; background: #fff; }
+.doc strong::first-letter { text-transform: uppercase; }
+.doc span { color: var(--muted); font-size: .85rem; }
 
 /* Progetti in corso */
 .badge-wip { align-self: flex-start; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; border-radius: 999px; padding: 1px 10px; font-size: .75rem; font-weight: 600; }

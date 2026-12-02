@@ -1,9 +1,11 @@
 ---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { render, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import SlideViewer from './SlideViewer.astro';
 import { t, type Lang } from '../i18n';
-import { getDeck, isInProgress } from '../lib/projects';
+import { getDeck, getDocuments, isInProgress } from '../lib/projects';
 
 interface Props { lang: Lang; entry: CollectionEntry<'projects'> }
 const { lang, entry } = Astro.props;
@@ -11,6 +13,15 @@ const tr = t[lang];
 const slug = entry.id.split('/')[1];
 const { Content } = await render(entry);
 const deck = getDeck(slug);
+const docs = getDocuments(slug);
+// Un file indicato nella scheda ma assente deve fermare la build, non finire online come link rotto.
+const localFiles = [
+  ...entry.data.brand.map((img) => img.src),
+  ...docs.flatMap((d) => [`/documenti/${slug}/${d.file}`, `/documenti/${slug}/${d.preview}`]),
+];
+for (const path of localFiles) {
+  if (!existsSync(join(process.cwd(), 'public', path))) throw new Error(`${entry.id}: manca public${path}`);
+}
 const altHref = lang === 'en' ? `/it/projects/${slug}/` : `/projects/${slug}/`;
 const section = entry.data.category === 'personal' ? 'personal' : 'projects';
 const back = lang === 'en' ? `/#${section}` : `/it/#${section}`;
@@ -25,7 +36,8 @@ const image = deck && cover
     <p><a href={back}>{tr.back}</a></p>
     <div class="badges">
       {entry.data.category === 'personal' && <span class="badge-hobby">{tr.hobby}</span>}
-      {isInProgress(slug) && <span class="badge-wip">{tr.inProgress}</span>}
+      {entry.data.comingSoon && <span class="badge-wip">{tr.comingSoon}</span>}
+      {!entry.data.comingSoon && isInProgress(slug) && <span class="badge-wip">{tr.inProgress}</span>}
     </div>
     <h1>{entry.data.title}</h1>
     {entry.data.course && <p class="meta">{tr.course}: {entry.data.course}</p>}
@@ -34,12 +46,39 @@ const image = deck && cover
       {entry.data.repo && <a class="btn primary" href={entry.data.repo}>{isInProgress(slug) ? tr.repository : tr.code}</a>}
       {entry.data.demo && <a class="btn" href={entry.data.demo}>{tr.demo}</a>}
       {entry.data.report && <a class="btn" href={entry.data.report}>{tr.report}</a>}
+      {!entry.data.report && docs.length > 0 && <a class="btn" href="#documents">{tr.report}</a>}
+      {entry.data.instagram && <a class="btn" href={entry.data.instagram}>Instagram</a>}
+      {entry.data.tiktok && <a class="btn" href={entry.data.tiktok}>TikTok</a>}
       {/* Slide caricate nel sito: il pulsante porta al lettore. Altrimenti alla presentazione nel repo. */}
       {deck
         ? <a class="btn" href="#slides">{tr.presentation}</a>
         : entry.data.presentation && <a class="btn" href={entry.data.presentation}>{tr.presentation}</a>}
     </div>
     <Content />
+    {entry.data.brand.length > 0 && (
+      <section class="brand">
+        <h2>{tr.brand}</h2>
+        <div class="brand-grid">
+          {entry.data.brand.map((img) => (
+            <a href={img.src}><img src={img.src} alt={img.alt} loading="lazy" /></a>
+          ))}
+        </div>
+      </section>
+    )}
+    {docs.length > 0 && (
+      <section class="documents" id="documents">
+        <h2>{tr.documents}</h2>
+        <div class="doc-grid">
+          {docs.map((d) => (
+            <a class="doc" href={`/documenti/${slug}/${d.file}`}>
+              <img src={`/documenti/${slug}/${d.preview}`} alt="" width={d.width} height={d.height} loading="lazy" />
+              <strong>{d.file === 'relazione.pdf' ? tr.report : d.file.replace(/\.pdf$/, '').replaceAll('-', ' ')}</strong>
+              <span>{tr.openPdf} · {d.pages} {tr.pagesShort}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
     {deck && <SlideViewer slug={slug} lang={lang} deck={deck} />}
   </article>
 </Base>
