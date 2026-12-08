@@ -1,0 +1,66 @@
+---
+import { t, type Lang } from '../i18n';
+import Logo from './Logo.astro';
+
+// Menu del sito. Home: senza logo né nome (sono nell'apertura). Altre pagine: logo a sinistra.
+interface Props { lang: Lang; variant: 'home' | 'page'; home: string; altHref: string }
+const { lang, variant, home, altHref } = Astro.props;
+const tr = t[lang];
+---
+<header class:list={['site-menu', variant]}>
+  <div class="menu-row">
+    {variant === 'page' && (
+      <a class="brand-mark" href={home}>
+        <Logo size={30} class="logo" />
+        <span>Alessia Maccarrone</span>
+      </a>
+    )}
+    <nav class="menu" aria-label="Menu">
+      <div class="menu-links">
+        <a href={`${home}#projects`}>{tr.projects}</a>
+        <a href={`${home}#skills`}>{tr.skills}</a>
+      </div>
+      <span class="lang">
+        {lang === 'it'
+          ? <span class="lang-active" aria-current="true">IT</span>
+          : <a href={altHref} hreflang="it">IT</a>}
+        <span class="lang-sep" aria-hidden="true"> / </span>
+        {lang === 'en'
+          ? <span class="lang-active" aria-current="true">EN</span>
+          : <a href={altHref} hreflang="en">EN</a>}
+      </span>
+      <a class="contact-pill" href={`${home}#contact`}>{tr.contact}</a>
+      <button class="theme-toggle" type="button" aria-label={tr.themeToggle} title={tr.themeToggle}>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-sheet" aria-label={tr.openMenu}>
+        <span aria-hidden="true">≡</span>
+      </button>
+    </nav>
+  </div>
+  <div id="menu-sheet" class="menu-sheet" hidden>
+    <a href={`${home}#projects`}>{tr.projects}</a>
+    <a href={`${home}#skills`}>{tr.skills}</a>
+  </div>
+</header>
+
+<script>
+  const root = document.documentElement;
+  document.querySelectorAll<HTMLButtonElement>('.theme-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) { /* memoria del browser non disponibile */ }
+    });
+  });
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const sheet = document.getElementById('menu-sheet');
+  if (toggle && sheet) {
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      sheet.hidden = !open;
+    });
+  }
+</script>

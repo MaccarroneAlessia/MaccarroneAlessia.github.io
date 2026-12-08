@@ -1,0 +1,21 @@
+---
+// Monogramma ufficiale "Codice notturno". Il colore segue currentColor (in CSS: --identity).
+interface Props { size?: number; class?: string; decorative?: boolean }
+const { size = 30, class: className = '', decorative = true } = Astro.props;
+const height = Math.round((size * 280) / 206);
+---
+<svg
+  class={className}
+  width={size}
+  height={height}
+  viewBox="14 -10 206 280"
+  role={decorative ? undefined : 'img'}
+  aria-label={decorative ? undefined : 'Monogramma AM'}
+  aria-hidden={decorative ? 'true' : undefined}
+  focusable="false"
+>
+  <g fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="miter" stroke-miterlimit="10">
+    <path d="M28 100.4 L28 212 L60 230.1 L60 112 L82 146 L82 242.5 L114 260.6 L114 23.4 L22 75.4 Z M82 122 L60 88.3 L82 75.9 Z" />
+    <path d="M126 -2 L126 250 L156 234 L156 104 L169 204 L182 122 L182 212 L212 196 L212 54 L182 38 L169 100 L156 30 L162 5 Z" />
+  </g>
+</svg>

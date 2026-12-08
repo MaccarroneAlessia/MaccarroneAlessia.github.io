@@ -2,25 +2,26 @@
 import type { CollectionEntry } from 'astro:content';
 import { t, type Lang } from '../i18n';
 import { hasPage, isInProgress, slugOf } from '../lib/projects';
+import { categoriesOf } from '../lib/filters';
 
 interface Props { lang: Lang; project: CollectionEntry<'projects'> }
 const { lang, project } = Astro.props;
 const tr = t[lang];
 const slug = slugOf(project);
-const { title, summary, tags, category, comingSoon, instagram, tiktok } = project.data;
+const { title, summary, tags, comingSoon, instagram, tiktok } = project.data;
 const socials = [['Instagram', instagram], ['TikTok', tiktok]].filter(([, url]) => url);
 const prefix = lang === 'en' ? '' : '/it';
 // Senza una pagina (progetto "in arrivo" e senza immagini) la scheda non è un link.
 const linked = hasPage(project);
 const Tag = linked ? 'a' : 'div';
 const href = !linked ? undefined : `${prefix}/projects/${slug}/`;
+// Stato: "in arrivo" o "in corso" compaiono come commento; i progetti conclusi non hanno etichetta.
+const state = comingSoon ? 'soon' : isInProgress(slug) ? 'wip' : 'done';
+const statusText = state === 'soon' ? tr.statusSoon : state === 'wip' ? tr.statusProgress : '';
+const categories = categoriesOf(tags).join(' ');
 ---
-<Tag class:list={['card', { 'is-soon': !linked }]} href={href}>
-  <div class="badges">
-    {category === 'personal' && <span class="badge-hobby">{tr.hobby}</span>}
-    {comingSoon && <span class="badge-wip">{tr.comingSoon}</span>}
-    {!comingSoon && isInProgress(slug) && <span class="badge-wip">{tr.inProgress}</span>}
-  </div>
+<Tag class:list={['card', `is-${state}`]} href={href} data-categories={categories}>
+  {statusText && <span class="card-status"><span aria-hidden="true">// </span>{statusText}</span>}
   <h3>{title}</h3>
   <p>{summary}</p>
   {/* Solo sulle schede "in arrivo": le altre sono già un link e i pulsanti stanno nella pagina. */}

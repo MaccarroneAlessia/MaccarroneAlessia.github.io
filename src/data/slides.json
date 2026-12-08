@@ -40,7 +40,7 @@
                      "hiddenMode":  "thumbnails"
                  },
     "spotify-data-analysis":  {
-                                  "count":  51,
+                                  "count":  50,
                                   "width":  1600,
                                   "height":  900,
                                   "hidden":  [
@@ -73,8 +73,7 @@
                                                  40,
                                                  42,
                                                  45,
-                                                 46,
-                                                 51
+                                                 46
                                              ],
                                   "hiddenMode":  "thumbnails"
                               }

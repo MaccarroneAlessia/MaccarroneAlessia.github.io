@@ -1,8 +1,12 @@
 ---
+import { existsSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
 import { t, links, type Lang } from '../i18n';
 import ProjectCard from './ProjectCard.astro';
+import SiteMenu from './SiteMenu.astro';
+import Logo from './Logo.astro';
 import { getVisibleProjects } from '../lib/projects';
+import { FILTER_KEYS } from '../lib/filters';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -10,38 +14,108 @@ const tr = t[lang];
 const projects = await getVisibleProjects(lang);
 const university = projects.filter((p) => p.data.category === 'university');
 const personal = projects.filter((p) => p.data.category === 'personal');
+// Il pulsante del CV compare solo se il file esiste: niente link rotti.
+const hasCv = existsSync(new URL('../../public/cv.pdf', import.meta.url));
+const home = lang === 'en' ? '/' : '/it/';
+const altHref = lang === 'en' ? '/it/' : '/';
+const [taglineBefore, taglineAfter] = tr.tagline.split('&');
 ---
-<Base lang={lang} title="Alessia Maccarrone" description={tr.intro} altHref={lang === 'en' ? '/it/' : '/'}>
-  <section class="hero">
-    <h1>Alessia Maccarrone</h1>
-    <p class="role">{tr.role}</p>
-    <p class="intro">{tr.intro}</p>
+<Base lang={lang} home title="Alessia Maccarrone" description={tr.intro} altHref={altHref}>
+  <section class="hero grid-bg">
+    <div class="wide">
+      <SiteMenu lang={lang} variant="home" home={home} altHref={altHref} />
+      <div class="hero-inner">
+        <div class="hero-text">
+          <p class="hero-role"><span aria-hidden="true">// </span>{tr.role}</p>
+          <h1>{tr.heroBefore}<em>{tr.heroEm}</em>{tr.heroAfter}</h1>
+          <p class="intro">{tr.introRest}</p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#projects">{tr.viewProjects}</a>
+            {hasCv && <a class="btn outline" href="/cv.pdf">{tr.downloadCv}</a>}
+          </div>
+        </div>
+        <div class="hero-mark">
+          <p class="coords" aria-hidden="true">X 1208 · Y 2552</p>
+          <Logo size={260} class="big-logo" />
+          <p class="points" aria-hidden="true">POINTS 25 / 25</p>
+          <p class="name">ALESSIA MACCARRONE</p>
+          <p class="tagline">&lt;{taglineBefore}<span class="amp">&amp;</span>{taglineAfter}/&gt;</p>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section id="projects">
-    <h2>{tr.universityProjects}</h2>
-    <div class="grid">
-      {university.map((p) => <ProjectCard lang={lang} project={p} />)}
+  <section id="projects" class="block" data-section>
+    <div class="wide">
+      <h2>{tr.universityProjects}</h2>
+      <div class="filters" role="group" aria-label={tr.filterLabel}>
+        <button class="chip" type="button" data-filter="all" aria-pressed="true">{tr.filterAll}</button>
+        {FILTER_KEYS.map((key) => (
+          <button class="chip" type="button" data-filter={key} aria-pressed="false">{tr.filters[key]}</button>
+        ))}
+      </div>
+      <div class="cards">
+        {university.map((p) => <ProjectCard lang={lang} project={p} />)}
+      </div>
     </div>
   </section>
 
   {personal.length > 0 && (
-    <section id="personal">
-      <h2>{tr.personalProjects}</h2>
-      <p class="section-note">{tr.personalNote}</p>
-      <div class="grid">
-        {personal.map((p) => <ProjectCard lang={lang} project={p} />)}
+    <section id="personal" class="block personal" data-section>
+      <div class="wide">
+        <h2>{tr.personalProjects}</h2>
+        <p class="section-note">{tr.personalNote}</p>
+        <div class="cards">
+          {personal.map((p) => <ProjectCard lang={lang} project={p} />)}
+        </div>
       </div>
     </section>
   )}
 
-  <section id="contact">
-    <h2>{tr.contact}</h2>
-    <p>{tr.contactText}</p>
-    <div class="contact-links">
-      <a href={`mailto:${links.email}`}>{links.email}</a>
-      <a href={links.linkedin}>LinkedIn</a>
-      <a href={links.github}>GitHub</a>
+  <section id="skills" class="block band">
+    <div class="wide">
+      <h2>{tr.skills}</h2>
+      <div class="skill-grid">
+        {tr.skillGroups.map((group) => (
+          <div class="skill-group">
+            <h3>{group.title}</h3>
+            <div class="chips">
+              {group.items.map((item) => <span class="chip-static">{item}</span>)}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="block band contact-block">
+    <div class="wide">
+      <h2 class="lets">{tr.letsTalk}<span class="dot">.</span></h2>
+      <p class="contact-text">{tr.contactText}</p>
+      <div class="contact-links">
+        <a href={`mailto:${links.email}`}>{links.email}</a>
+        <a href={links.linkedin}>LinkedIn</a>
+        <a href={links.github}>GitHub</a>
+      </div>
     </div>
   </section>
 </Base>
+
+<script>
+  // Filtri dei progetti: mostra le schede con la categoria scelta; una sezione vuota si nasconde.
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const sections = document.querySelectorAll<HTMLElement>('[data-section]');
+  function applyFilter(key: string) {
+    chips.forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.filter === key)));
+    sections.forEach((section) => {
+      let visible = 0;
+      section.querySelectorAll<HTMLElement>('[data-categories]').forEach((card) => {
+        const ok = key === 'all' || (card.dataset.categories ?? '').split(' ').includes(key);
+        card.hidden = !ok;
+        if (ok) visible++;
+      });
+      section.hidden = visible === 0;
+    });
+  }
+  chips.forEach((chip) => chip.addEventListener('click', () => applyFilter(chip.dataset.filter ?? 'all')));
+</script>

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import { t, links, type Lang } from '../i18n';
+import SiteMenu from '../components/SiteMenu.astro';
+import { t, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
@@ -9,19 +10,20 @@ interface Props {
   altHref: string;
   image?: { src: string; width: number; height: number }; // anteprima quando si condivide il link
   noindex?: boolean; // pagine da non far comparire nei motori di ricerca
+  home?: boolean; // home: il menu sta nell'apertura, non in cima alla pagina
 }
 const {
   lang, title, description, altHref,
   image = { src: '/og.png', width: 1200, height: 630 },
   noindex = false,
+  home: isHome = false,
 } = Astro.props;
-const home = lang === 'en' ? '/' : '/it/';
+const homePath = lang === 'en' ? '/' : '/it/';
+const url = new URL(Astro.url.pathname, Astro.site).href;
 const tr = t[lang];
-const other = lang === 'en' ? 'it' : 'en';
 
 // Indirizzi assoluti, costruiti sul valore `site` di astro.config.mjs.
 const absolute = (path: string) => new URL(path, Astro.site).href;
-const url = absolute(Astro.url.pathname);
 const enUrl = lang === 'en' ? url : absolute(altHref);
 const itUrl = lang === 'it' ? url : absolute(altHref);
 ---
@@ -33,9 +35,21 @@ const itUrl = lang === 'it' ? url : absolute(altHref);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {/* Tema prima del primo disegno: salvato, altrimenti quello del sistema; predefinito scuro. */}
+    <script is:inline>
+      (function () {
+        var theme = 'dark';
+        try {
+          var saved = localStorage.getItem('theme');
+          if (saved === 'light' || saved === 'dark') theme = saved;
+          else if (window.matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
+        } catch (e) { /* memoria del browser non disponibile: resta il predefinito */ }
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Inter:wght@400..600&family=JetBrains+Mono:wght@400..500&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1;1,9..144,100..900,0..100,0..1&family=Inter:wght@300..600&family=JetBrains+Mono:wght@400;500&display=swap" />
     {noindex ? (
       <meta name="robots" content="noindex" />
     ) : (
@@ -60,22 +74,12 @@ const itUrl = lang === 'it' ? url : absolute(altHref);
     )}
   </head>
   <body>
-    <header class="site">
-      <div class="wrap">
-        <a class="brand-mark" href={home}>
-          <svg width="30" height="32" viewBox="0 0 240 260" aria-hidden="true" focusable="false"><g fill="none" stroke="var(--identity)" stroke-width="10" stroke-linejoin="round"><path d="M28 60L114 11.4L114 248.6L92 236.2L92 154L50 154L50 212.4L28 200Z M50 82L92 58.4L92 134L50 134Z"></path><path d="M126 11.4L148 23.8L148 48L169 96L190 47.6L212 60L212 200L190 212.4L190 86L169 134L148 86L148 236.2L126 248.6Z"></path></g></svg>
-          <span>Alessia Maccarrone</span>
-        </a>
-        <nav>
-          <a href={`${home}#projects`}>{tr.projects}</a>
-          <a href={`${home}#contact`}>{tr.contact}</a>
-          <a class="lang" href={altHref} hreflang={other}>{tr.otherLang}</a>
-        </nav>
+    {!isHome && <SiteMenu lang={lang} variant="page" home={homePath} altHref={altHref} />}
+    <main class={isHome ? 'home-main' : 'wrap'}><slot /></main>
+    <footer class="site-footer">
+      <div class={isHome ? 'wide foot' : 'wrap foot'}>
+        <span>© {new Date().getFullYear()} Alessia Maccarrone</span>
       </div>
-    </header>
-    <main class="wrap"><slot /></main>
-    <footer>
-      <div class="wrap">© {new Date().getFullYear()} Alessia Maccarrone · <a href={links.github}>GitHub</a></div>
     </footer>
   </body>
 </html>
