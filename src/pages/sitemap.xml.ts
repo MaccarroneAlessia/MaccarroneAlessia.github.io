@@ -5,7 +5,7 @@ import { getProjectPages, slugOf } from '../lib/projects';
 export const GET: APIRoute = async ({ site }) => {
   const italian = new Set((await getProjectPages('it')).map(slugOf));
   // Ogni voce è una coppia di pagine equivalenti: inglese e italiano.
-  const pairs = [{ en: '/', it: '/it/' }];
+  const pairs = [{ en: '/', it: '/it/' }, { en: '/contatti/', it: '/it/contatti/' }];
   for (const project of await getProjectPages('en')) {
     const slug = slugOf(project);
     if (italian.has(slug)) pairs.push({ en: `/projects/${slug}/`, it: `/it/projects/${slug}/` });

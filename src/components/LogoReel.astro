@@ -1,0 +1,96 @@
+---
+// Logo animato in loop, ispirato al reel del monogramma: punti sparsi che si uniscono nel logo,
+// il contorno si disegna, il colore cambia e tutto si dissolve. Il testo è solo decorativo.
+// Con "riduci movimento" resta il logo fermo nello stato finale (vedi script sotto).
+const PATH_A = 'M28 100.4 L28 212 L60 230.1 L60 112 L82 146 L82 242.5 L114 260.6 L114 23.4 L22 75.4 Z M82 122 L60 88.3 L82 75.9 Z';
+const PATH_B = 'M126 -2 L126 250 L156 234 L156 104 L169 204 L182 122 L182 212 L212 196 L212 54 L182 38 L169 100 L156 30 L162 5 Z';
+const LOOP_MS = 12000;
+const POINTS = 60;
+---
+<svg class="reel" viewBox="14 -10 206 280" aria-hidden="true" focusable="false" data-loop={LOOP_MS} data-points={POINTS}>
+  <g class="reel-outline" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="miter" stroke-miterlimit="10">
+    <path class="reel-path" d={PATH_A} />
+    <path class="reel-path" d={PATH_B} />
+  </g>
+  <g class="reel-points"></g>
+</svg>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.querySelector<SVGSVGElement>('svg.reel');
+
+  if (svg) {
+    const outline = svg.querySelector<SVGGElement>('.reel-outline')!;
+    const paths = Array.from(svg.querySelectorAll<SVGPathElement>('.reel-path'));
+    const group = svg.querySelector<SVGGElement>('.reel-points')!;
+    const loopMs = Number(svg.dataset.loop);
+    const total = Number(svg.dataset.points);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Punti di arrivo: distribuiti lungo i due contorni, in proporzione alla loro lunghezza.
+    const lengths = paths.map((p) => p.getTotalLength());
+    const sum = lengths.reduce((a, b) => a + b, 0);
+    const targets: { x: number; y: number }[] = [];
+    paths.forEach((p, i) => {
+      const n = Math.round((total * lengths[i]) / sum);
+      for (let j = 0; j < n; j++) {
+        const pt = p.getPointAtLength((j / n) * lengths[i]);
+        targets.push({ x: pt.x, y: pt.y });
+      }
+    });
+
+    // Punti di partenza sparsi nel riquadro: seme fisso, quindi l'animazione è sempre uguale.
+    let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const starts = targets.map(() => ({ x: 14 + rnd() * 206, y: -10 + rnd() * 280 }));
+
+    const dots = targets.map(() => {
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('r', '2.6');
+      group.appendChild(c);
+      return c;
+    });
+
+    const clamp = (x: number) => Math.min(1, Math.max(0, x));
+    const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+    const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+
+    // Un fotogramma per posizione p (0-1) nel ciclo.
+    // 0-15% sparsi · 15-40% si uniscono · 40-60% il contorno si disegna
+    // 60-90% il colore cambia · 90-100% dissolvenza e si ricomincia.
+    function frame(p: number) {
+      const travel = ease(seg(p, 0.15, 0.4));
+      const draw = ease(seg(p, 0.4, 0.6));
+      const fade = 1 - ease(seg(p, 0.9, 1));
+      const wobble = p < 0.15 ? Math.sin(p * Math.PI * 16) * 1.5 : 0;
+
+      dots.forEach((c, i) => {
+        const s = starts[i];
+        const t = targets[i];
+        const x = s.x + (t.x - s.x) * travel + wobble * (i % 2 ? 1 : -1);
+        const y = s.y + (t.y - s.y) * travel + wobble * 0.6;
+        c.setAttribute('cx', x.toFixed(2));
+        c.setAttribute('cy', y.toFixed(2));
+      });
+
+      paths.forEach((p2, i) => {
+        p2.style.strokeDasharray = `${lengths[i]}`;
+        p2.style.strokeDashoffset = `${lengths[i] * (1 - draw)}`;
+      });
+      outline.style.opacity = String(fade);
+      group.style.opacity = String(fade);
+      svg!.toggleAttribute('data-cut', p >= 0.6 && p < 0.9);
+    }
+
+    if (reduce) {
+      frame(0.7);
+    } else {
+      const origin = performance.now();
+      const tick = (now: number) => {
+        frame(((now - origin) % loopMs) / loopMs);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+</script>

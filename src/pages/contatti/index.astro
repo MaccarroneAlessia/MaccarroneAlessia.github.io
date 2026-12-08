@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import LogoReel from '../../components/LogoReel.astro';
+import { t, links } from '../../i18n';
+
+const lang = 'en';
+const tr = t[lang];
+---
+<Base lang={lang} title="Contact · Alessia Maccarrone" description={tr.contactText} altHref="/it/contatti/">
+  <section class="block contact-page">
+    <LogoReel />
+    <h1 class="lets">{tr.letsTalk}<span class="dot">.</span></h1>
+    <p class="contact-text">{tr.contactText}</p>
+    <div class="contact-links">
+      <a href={`mailto:${links.email}`}>{links.email}</a>
+      <a href={links.linkedin}>LinkedIn</a>
+      <a href={links.github}>GitHub</a>
+    </div>
+    <p class="contact-home"><a class="btn" href="/">← {tr.home}</a></p>
+  </section>
+</Base>

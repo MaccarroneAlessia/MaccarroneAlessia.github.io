@@ -53,7 +53,7 @@ section h2 { font-size: 1.5rem; margin: 0 0 20px; }
 .brand-mark { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
 .brand-mark span { font-family: 'Fraunces', serif; font-weight: 500; font-size: 14px; letter-spacing: 4px; text-transform: uppercase; font-variation-settings: 'opsz' 144; }
 .brand-mark .logo { color: var(--identity); flex: none; }
-.menu { display: flex; align-items: center; gap: 22px; font-size: 15px; flex-wrap: wrap; }
+.menu { display: flex; align-items: center; gap: 22px; font-size: 15px; flex-wrap: nowrap; }
 .menu a { color: var(--text); text-decoration: none; font-weight: 500; }
 .menu-links { display: flex; gap: 22px; }
 .lang { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text-2); }
@@ -76,7 +76,7 @@ section h2 { font-size: 1.5rem; margin: 0 0 20px; }
 /* Apertura */
 .hero { padding-bottom: 40px; }
 .hero + .block { padding-top: 32px; }
-.hero-inner { display: grid; grid-template-columns: 1fr 440px; gap: 72px; align-items: center; padding-top: 64px; }
+.hero-inner { display: grid; grid-template-columns: 1fr 440px; gap: 72px; align-items: center; padding-top: 16px; }
 .hero-role { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--identity); margin: 0 0 20px; }
 .hero h1 { font-size: 64px; line-height: 1.06; letter-spacing: -1px; color: var(--text); margin: 0 0 24px; }
 .hero h1 em { font-style: italic; color: var(--action); font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1; }
@@ -141,6 +141,21 @@ a.card:hover { border-color: var(--border-strong); transform: translateY(-2px); 
 .lets .dot { color: var(--action); }
 .contact-text { color: var(--text-2); font-size: 18px; margin: 0 0 28px; max-width: none; }
 .contact-links { display: flex; gap: 28px; flex-wrap: wrap; }
+/* Pagina contatti: logo animato sopra, testo centrato */
+.contact-page { padding: 40px 0 88px; text-align: center; }
+.contact-page .reel { margin: 0 auto 40px; width: min(260px, 64vw); color: var(--identity); }
+.contact-page h1 { font-size: 48px; margin: 0 0 20px; }
+.contact-page .contact-text { margin-left: auto; margin-right: auto; }
+.contact-page .contact-links { justify-content: center; }
+.contact-page .contact-home { margin: 48px 0 0; }
+.reel { display: block; height: auto; overflow: visible; }
+.reel-outline { transition: color .6s ease; }
+.reel-points circle { fill: var(--identity); transition: fill .6s ease; }
+.reel[data-cut] .reel-outline { color: var(--action); }
+.reel[data-cut] .reel-points circle { fill: var(--action); }
+@media (prefers-reduced-motion: reduce) {
+  .reel-outline, .reel-points circle { transition: none; }
+}
 .contact-links a { font-family: 'JetBrains Mono', monospace; font-size: 17px; color: var(--action); border-bottom: 1.5px solid var(--action); padding-bottom: 4px; text-decoration: none; }
 
 /* Piè di pagina */
@@ -219,7 +234,9 @@ button.btn { font: inherit; }
   .menu-toggle { display: inline-flex; }
   .menu-sheet { padding: 8px 20px 20px; }
   .site-menu.home .menu-row { padding-top: 20px; }
-  .hero-inner { grid-template-columns: 1fr; gap: 32px; padding-top: 32px; }
+  .hero-inner { grid-template-columns: 1fr; gap: 32px; padding-top: 16px; }
+  .menu { gap: 10px; }
+  .menu .contact-pill { padding: 6px 12px; font-size: 14px; }
   .hero-text { order: 2; }
   .hero-mark { order: -1; gap: 12px; }
   .big-logo { width: 150px; }

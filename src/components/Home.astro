@@ -20,7 +20,7 @@ const home = lang === 'en' ? '/' : '/it/';
 const altHref = lang === 'en' ? '/it/' : '/';
 const [taglineBefore, taglineAfter] = tr.tagline.split('&');
 ---
-<Base lang={lang} home title="Alessia Maccarrone" description={tr.intro} altHref={altHref}>
+<Base lang={lang} home title="Alessia Maccarrone" description={tr.metaDescription} altHref={altHref}>
   <section class="hero grid-bg">
     <div class="wide">
       <SiteMenu lang={lang} variant="home" home={home} altHref={altHref} />
@@ -88,17 +88,6 @@ const [taglineBefore, taglineAfter] = tr.tagline.split('&');
     </div>
   </section>
 
-  <section id="contact" class="block band contact-block">
-    <div class="wide">
-      <h2 class="lets">{tr.letsTalk}<span class="dot">.</span></h2>
-      <p class="contact-text">{tr.contactText}</p>
-      <div class="contact-links">
-        <a href={`mailto:${links.email}`}>{links.email}</a>
-        <a href={links.linkedin}>LinkedIn</a>
-        <a href={links.github}>GitHub</a>
-      </div>
-    </div>
-  </section>
 </Base>
 
 <script>
