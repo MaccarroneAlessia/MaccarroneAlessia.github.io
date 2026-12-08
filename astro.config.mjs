@@ -12,7 +12,9 @@ const removeHiddenSlides = {
       );
       for (const [slug, visible] of Object.entries(config)) {
         if (visible === false) {
-          rmSync(fileURLToPath(new URL(`slides/${slug}`, dir)), { recursive: true, force: true });
+          for (const folder of ['slides', 'documenti']) {
+            rmSync(fileURLToPath(new URL(`${folder}/${slug}`, dir)), { recursive: true, force: true });
+          }
         }
       }
     },
