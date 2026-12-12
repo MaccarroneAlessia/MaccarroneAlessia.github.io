@@ -1,10 +1,10 @@
 ---
-title: "Peace vs War Journalism Classifier"
-summary: "NLP framework that classifies media and diplomatic texts as escalating or de-escalating conflict."
+title: "Peace vs War Journalism classifier"
+summary: "An NLP tool that classifies articles and diplomatic statements: do they push a conflict toward escalation or de-escalation?"
 tags: ["NLP", "Transformers", "Explainable AI", "Web Scraping"]
 repo: "https://github.com/MaccarroneAlessia/peace-war-journalism-classifier"
 order: 2
 ---
-An NLP and deep learning framework to classify media and diplomatic texts as promoting either conflict escalation (War Journalism) or de-escalation (Peace Journalism), based on Johan Galtung's framework.
+An NLP and deep learning framework that classifies news and diplomatic texts as War Journalism (which fuels escalation) or Peace Journalism (which favours de-escalation). The two categories come from the distinction proposed by Johan Galtung.
 
-**Features:** URL scraping, transformer fine-tuning, imbalance-aware validation and XAI explainability.
+The code scrapes texts from URLs, fine-tunes a transformer model, validates results while accounting for class imbalance, and explains its predictions with explainable AI (XAI) methods.

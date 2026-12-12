@@ -142,19 +142,20 @@ a.card:hover { border-color: var(--border-strong); transform: translateY(-2px); 
 .contact-text { color: var(--text-2); font-size: 18px; margin: 0 0 28px; max-width: none; }
 .contact-links { display: flex; gap: 28px; flex-wrap: wrap; }
 /* Pagina contatti: logo animato sopra, testo centrato */
-.contact-page { padding: 40px 0 88px; text-align: center; }
+.contact-page { padding: 40px 0 88px; text-align: center; overflow: hidden; }
 .contact-page .reel { margin: 0 auto 40px; width: min(260px, 64vw); color: var(--identity); }
 .contact-page h1 { font-size: 48px; margin: 0 0 20px; }
 .contact-page .contact-text { margin-left: auto; margin-right: auto; }
 .contact-page .contact-links { justify-content: center; }
 .contact-page .contact-home { margin: 48px 0 0; }
 .reel { display: block; height: auto; overflow: visible; }
-.reel-outline { transition: color .6s ease; }
-.reel-points circle { fill: var(--identity); transition: fill .6s ease; }
-.reel[data-cut] .reel-outline { color: var(--action); }
-.reel[data-cut] .reel-points circle { fill: var(--action); }
+.reel-outline { color: var(--identity); transition: color .6s ease; }
+.reel[data-trace] .reel-outline { color: var(--btn); }
+.reel-points circle { fill: var(--identity); }
+.reel-centroid { color: var(--btn); opacity: 0; }
+.reel-centroid path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 @media (prefers-reduced-motion: reduce) {
-  .reel-outline, .reel-points circle { transition: none; }
+  .reel-outline { transition: none; }
 }
 .contact-links a { font-family: 'JetBrains Mono', monospace; font-size: 17px; color: var(--action); border-bottom: 1.5px solid var(--action); padding-bottom: 4px; text-decoration: none; }
 

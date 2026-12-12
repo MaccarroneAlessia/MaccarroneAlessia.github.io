@@ -103,7 +103,8 @@ const [taglineBefore, taglineAfter] = tr.tagline.split('&');
         card.hidden = !ok;
         if (ok) visible++;
       });
-      section.hidden = visible === 0;
+      // La sezione con i filtri resta visibile anche senza schede, così si può tornare a "Tutti".
+      section.hidden = visible === 0 && !section.querySelector('.filters');
     });
   }
   chips.forEach((chip) => chip.addEventListener('click', () => applyFilter(chip.dataset.filter ?? 'all')));

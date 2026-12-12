@@ -1,16 +1,21 @@
 ---
-// Logo animato in loop, ispirato al reel del monogramma: punti sparsi che si uniscono nel logo,
-// il contorno si disegna, il colore cambia e tutto si dissolve. Il testo è solo decorativo.
-// Con "riduci movimento" resta il logo fermo nello stato finale (vedi script sotto).
+// Logo animato in loop, in tre tempi:
+// 1. punti verdi sparsi si raggruppano attorno a due centroidi bordeaux (come un k-means);
+// 2. i punti si dispongono sugli spigoli di A e M;
+// 3. il contorno si disegna in bordeaux, poi resta verde come logo; restano i 25 punti sui vertici, da cui si moltiplicano e si spargono.
+// Con "riduci movimento" resta il logo fermo nello stato finale.
 const PATH_A = 'M28 100.4 L28 212 L60 230.1 L60 112 L82 146 L82 242.5 L114 260.6 L114 23.4 L22 75.4 Z M82 122 L60 88.3 L82 75.9 Z';
 const PATH_B = 'M126 -2 L126 250 L156 234 L156 104 L169 204 L182 122 L182 212 L212 196 L212 54 L182 38 L169 100 L156 30 L162 5 Z';
-const LOOP_MS = 12000;
-const POINTS = 60;
+const LOOP_MS = 14000;
 ---
-<svg class="reel" viewBox="14 -10 206 280" aria-hidden="true" focusable="false" data-loop={LOOP_MS} data-points={POINTS}>
+<svg class="reel" viewBox="14 -10 206 280" aria-hidden="true" focusable="false" data-loop={LOOP_MS}>
   <g class="reel-outline" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="miter" stroke-miterlimit="10">
     <path class="reel-path" d={PATH_A} />
     <path class="reel-path" d={PATH_B} />
+  </g>
+  <g class="reel-centroids">
+    <g class="reel-centroid" transform="translate(92 130)"><path d="M-9 0 H9 M0 -9 V9" /></g>
+    <g class="reel-centroid" transform="translate(200 130)"><path d="M-9 0 H9 M0 -9 V9" /></g>
   </g>
   <g class="reel-points"></g>
 </svg>
@@ -22,27 +27,59 @@ const POINTS = 60;
   if (svg) {
     const outline = svg.querySelector<SVGGElement>('.reel-outline')!;
     const paths = Array.from(svg.querySelectorAll<SVGPathElement>('.reel-path'));
+    const centroids = Array.from(svg.querySelectorAll<SVGGElement>('.reel-centroid'));
     const group = svg.querySelector<SVGGElement>('.reel-points')!;
     const loopMs = Number(svg.dataset.loop);
-    const total = Number(svg.dataset.points);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Punti di arrivo: distribuiti lungo i due contorni, in proporzione alla loro lunghezza.
+    // Spigoli delle lettere A e M (i 25 vertici dei due tracciati).
+    const VERTS: [number, number][] = [
+      [28, 100.4], [28, 212], [60, 230.1], [60, 112], [82, 146], [82, 242.5], [114, 260.6], [114, 23.4], [22, 75.4], [82, 122], [60, 88.3], [82, 75.9],
+      [126, -2], [126, 250], [156, 234], [156, 104], [169, 204], [182, 122], [182, 212], [212, 196], [212, 54], [182, 38], [169, 100], [156, 30], [162, 5],
+    ];
+
+    // Altri punti lungo i contorni, così il disegno è più fitto degli spigoli soltanto.
     const lengths = paths.map((p) => p.getTotalLength());
     const sum = lengths.reduce((a, b) => a + b, 0);
-    const targets: { x: number; y: number }[] = [];
+    const EDGE = 25;
+    const edgePts: { x: number; y: number }[] = [];
     paths.forEach((p, i) => {
-      const n = Math.round((total * lengths[i]) / sum);
+      const n = Math.round((EDGE * lengths[i]) / sum);
       for (let j = 0; j < n; j++) {
         const pt = p.getPointAtLength((j / n) * lengths[i]);
-        targets.push({ x: pt.x, y: pt.y });
+        edgePts.push({ x: pt.x, y: pt.y });
       }
     });
+    const targets = [...VERTS.map(([x, y]) => ({ x, y })), ...edgePts];
+    const N = targets.length;
+    // Ogni punto extra nasce dal vertice più vicino: lì si moltiplica alla fine del ciclo.
+    const parent = targets.map((t, i) => {
+      if (i < VERTS.length) return t;
+      let best = VERTS[0];
+      let bestD = Infinity;
+      VERTS.forEach((v) => {
+        const d = (v[0] - t.x) ** 2 + (v[1] - t.y) ** 2;
+        if (d < bestD) { bestD = d; best = v; }
+      });
+      return { x: best[0], y: best[1] };
+    });
 
-    // Punti di partenza sparsi nel riquadro: seme fisso, quindi l'animazione è sempre uguale.
+    // Seme fisso: ogni caricamento parte dallo stesso disegno casuale.
     let seed = 11;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const starts = targets.map(() => ({ x: 14 + rnd() * 206, y: -10 + rnd() * 280 }));
+
+    // Partenza: punti sparsi in un'ellisse più larga del logo, così non sembrano un rettangolo.
+    const starts = targets.map(() => {
+      const a = rnd() * Math.PI * 2;
+      const r = Math.sqrt(rnd());
+      return { x: 110 + Math.cos(a) * 130 * r, y: 120 + Math.sin(a) * 170 * r };
+    });
+    // Centroidi bordeaux: A a sinistra, M a destra. Ogni punto va al centroide più vicino al suo bersaglio.
+    const C = [{ x: 92, y: 130 }, { x: 200, y: 130 }];
+    const clusters = targets.map((t) => {
+      const c = t.x < 150 ? C[0] : C[1];
+      return { x: c.x + (rnd() - 0.5) * 48, y: c.y + (rnd() - 0.5) * 70 };
+    });
 
     const dots = targets.map(() => {
       const c = document.createElementNS(NS, 'circle');
@@ -54,36 +91,57 @@ const POINTS = 60;
     const clamp = (x: number) => Math.min(1, Math.max(0, x));
     const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
     const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-    // Un fotogramma per posizione p (0-1) nel ciclo.
-    // 0-15% sparsi · 15-40% si uniscono · 40-60% il contorno si disegna
-    // 60-90% il colore cambia · 90-100% dissolvenza e si ricomincia.
+    // Fasi del ciclo (p da 0 a 1), il loop è continuo: la fine coincide con l'inizio.
+    // 0-12% sparsi · 12-38% verso i centroidi · 38-58% sugli spigoli
+    // 58-72% il contorno si disegna in bordeaux · 72-80% il contorno diventa verde e i 25 punti extra scompaiono
+    // 80-86% i 25 punti tornano sui vertici · 84-100% il contorno sfuma e si rimpicciolisce
+    // 86-100% i 25 punti si spargono e da ciascuno nascono i punti extra, che si distribuiscono a caso; poi ricomincia da 0
+    const VERTEX_COUNT = VERTS.length;
     function frame(p: number) {
-      const travel = ease(seg(p, 0.15, 0.4));
-      const draw = ease(seg(p, 0.4, 0.6));
-      const fade = 1 - ease(seg(p, 0.9, 1));
-      const wobble = p < 0.15 ? Math.sin(p * Math.PI * 16) * 1.5 : 0;
+      const toCluster = ease(seg(p, 0.12, 0.38));
+      const toEdge = ease(seg(p, 0.38, 0.58));
+      const toParent = ease(seg(p, 0.8, 0.86));
+      const disperse = ease(seg(p, 0.86, 1));
+      const draw = ease(seg(p, 0.58, 0.72));
+      const outlineOp = 1 - ease(seg(p, 0.84, 1));
+      const centroidOp = seg(p, 0.18, 0.3) * (1 - seg(p, 0.46, 0.56));
+      const extraOp = p < 0.8 ? 1 - seg(p, 0.72, 0.8) : seg(p, 0.86, 0.9);
 
       dots.forEach((c, i) => {
         const s = starts[i];
+        const k = clusters[i];
         const t = targets[i];
-        const x = s.x + (t.x - s.x) * travel + wobble * (i % 2 ? 1 : -1);
-        const y = s.y + (t.y - s.y) * travel + wobble * 0.6;
+        const jitter = p < 0.12 ? Math.sin(p * Math.PI * 16 + i) * 1.5 : 0;
+        let bx = lerp(lerp(s.x, k.x, toCluster), t.x, toEdge);
+        let by = lerp(lerp(s.y, k.y, toCluster), t.y, toEdge);
+        if (i >= VERTEX_COUNT) {
+          bx = lerp(bx, parent[i].x, toParent);
+          by = lerp(by, parent[i].y, toParent);
+        }
+        const x = lerp(bx, s.x, disperse) + jitter;
+        const y = lerp(by, s.y, disperse) + jitter * 0.6;
         c.setAttribute('cx', x.toFixed(2));
         c.setAttribute('cy', y.toFixed(2));
+        c.style.opacity = String(i < VERTEX_COUNT ? 1 : extraOp);
       });
 
-      paths.forEach((p2, i) => {
-        p2.style.strokeDasharray = `${lengths[i]}`;
-        p2.style.strokeDashoffset = `${lengths[i] * (1 - draw)}`;
+      centroids.forEach((g) => (g.style.opacity = String(centroidOp)));
+
+      paths.forEach((el, i) => {
+        el.style.strokeDasharray = `${lengths[i]}`;
+        el.style.strokeDashoffset = `${lengths[i] * (1 - draw)}`;
       });
-      outline.style.opacity = String(fade);
-      group.style.opacity = String(fade);
-      svg!.toggleAttribute('data-cut', p >= 0.6 && p < 0.9);
+      outline.style.opacity = String(outlineOp);
+      // Nella dissolvenza il contorno si rimpicciolisce verso il suo centro.
+      const shrink = 1 - 0.45 * ease(seg(p, 0.84, 1));
+      outline.setAttribute('transform', `translate(117 129) scale(${shrink.toFixed(4)}) translate(-117 -129)`);
+      svg!.toggleAttribute('data-trace', p >= 0.58 && p < 0.72);
     }
 
     if (reduce) {
-      frame(0.7);
+      frame(0.85);
     } else {
       const origin = performance.now();
       const tick = (now: number) => {
